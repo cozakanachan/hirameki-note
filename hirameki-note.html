@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ひらめきノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #211829;
+    --bg-alt: #2a1f34;
+    --card: #f3e9d8;
+    --card-alt: #ecdcc0;
+    --ink: #2c2013;
+    --ink-soft: #5a4a37;
+    --accent: #e6a13b;
+    --accent-deep: #c47f22;
+    --plum: #9a72c9;
+    --muted: #b7a89b;
+    --line: rgba(243, 233, 216, 0.14);
+    --radius: 3px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--card);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.32em; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  h1 { font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px; margin: 0 0 6px; color: var(--card); letter-spacing: 0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; line-height: 1.7; }
+
+  .sync-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 20px;
+    padding: 4px 10px 4px 8px; margin-bottom: 22px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.ok { background: #6fbf73; }
+  .dot.err { background: #d9695a; }
+  .dot.wait { background: var(--accent); animation: pulse 1.2s infinite ease-in-out; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .setup {
+    background: var(--bg-alt); border: 1px dashed var(--line); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 24px; font-size: 13px; line-height: 1.9; color: var(--muted);
+  }
+  .setup strong { color: var(--card); font-family: 'Shippori Mincho', serif; font-size: 15px; display: block; margin-bottom: 8px; }
+  .setup code { background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: 3px; color: var(--accent); font-size: 12px; }
+
+  .composer {
+    background: var(--card); color: var(--ink); border-radius: var(--radius);
+    padding: 18px 18px 14px; position: relative;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28), 0 1px 0 rgba(255,255,255,0.04) inset;
+    transform: rotate(-0.4deg);
+  }
+  .composer::before {
+    content: ""; position: absolute; top: -9px; left: 22px; width: 20px; height: 20px;
+    background: var(--accent); border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 -3px 4px rgba(0,0,0,0.18), inset 0 2px 2px rgba(255,255,255,0.35);
+  }
+  textarea {
+    width: 100%; min-height: 76px; resize: vertical; border: none; background: transparent;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; line-height: 1.75;
+    color: var(--ink); outline: none; padding: 6px 2px 2px;
+  }
+  textarea::placeholder { color: #8a7a63; }
+  .composer-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-top: 1px dashed rgba(44,32,19,0.22); margin-top: 8px; padding-top: 10px;
+  }
+  .tag-input { border: none; background: transparent; font-size: 12px; color: var(--ink-soft); width: 40%; outline: none; }
+  .tag-input::placeholder { color: #a1876b; }
+  .jot-btn {
+    border: none; background: var(--ink); color: var(--card);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 13px;
+    padding: 9px 18px; border-radius: 2px; cursor: pointer; letter-spacing: 0.04em;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .jot-btn:hover { background: var(--accent-deep); }
+  .jot-btn:active { transform: scale(0.96); }
+  .jot-btn:disabled { opacity: 0.4; cursor: default; }
+  .hint { font-size: 10px; color: var(--muted); margin-top: 10px; text-align: right; }
+
+  .toolbar { display: flex; align-items: center; gap: 10px; margin: 30px 0 16px; }
+  .toolbar input {
+    flex: 1; background: var(--bg-alt); border: 1px solid var(--line); color: var(--card);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 13px; padding: 9px 12px;
+    border-radius: 2px; outline: none;
+  }
+  .toolbar input::placeholder { color: var(--muted); }
+  .toolbar input:focus { border-color: var(--accent); }
+  .count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .list { display: flex; flex-direction: column; gap: 16px; }
+  .scrap {
+    background: var(--card-alt); color: var(--ink); border-radius: var(--radius);
+    padding: 14px 16px 12px; position: relative;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.22); animation: drop 0.28s ease both;
+  }
+  .scrap:nth-child(3n+1) { transform: rotate(-0.6deg); }
+  .scrap:nth-child(3n+2) { transform: rotate(0.5deg); }
+  .scrap:nth-child(3n)   { transform: rotate(-0.2deg); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px) rotate(0deg); } }
+  .scrap-text { font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0 0 10px; }
+  .scrap-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tag-chip {
+    font-size: 10.5px; color: var(--card); background: var(--plum); padding: 3px 9px;
+    border-radius: 20px; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .timestamp { font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; }
+  .del-btn {
+    border: none; background: transparent; color: var(--ink-soft); font-size: 15px; cursor: pointer;
+    line-height: 1; padding: 2px 4px; opacity: 0.55; transition: opacity 0.12s ease, color 0.12s ease;
+  }
+  .del-btn:hover { opacity: 1; color: #b23a2b; }
+
+  .empty {
+    text-align: center; padding: 50px 20px; color: var(--muted); font-size: 13px; line-height: 1.9;
+    border: 1px dashed var(--line); border-radius: var(--radius);
+  }
+  .empty strong { display: block; font-family: 'Shippori Mincho', serif; font-size: 16px; color: var(--card); margin-bottom: 8px; font-weight: 500; }
+  .status { font-size: 11px; color: var(--muted); text-align: center; padding: 20px; }
+
+  @media (prefers-reduced-motion: reduce) { .scrap { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">MEMO</div>
+  <h1>ひらめきノート</h1>
+  <p class="sub">思いついたことを、そのまま書き留める場所。シナリオの種、絵のアイデア、なんでも。</p>
+  <div class="sync-badge"><span class="dot wait" id="syncDot"></span><span id="syncText">接続中…</span></div>
+
+  <div class="setup" id="setupNotice" style="display:none;">
+    <strong>あと少しで使えます</strong>
+    このファイルの最後にある <code>firebaseConfig</code> の中身を、あなたのFirebaseプロジェクトの設定値に書き換えてください。書き換えて保存し直せば、この案内は消えます。
+  </div>
+
+  <div class="composer">
+    <textarea id="input" placeholder="いま浮かんだことを書く…" autofocus></textarea>
+    <div class="composer-footer">
+      <input type="text" id="tagInput" class="tag-input" placeholder="タグ（任意・例：エモクロア）">
+      <button id="jotBtn" class="jot-btn">書き留める</button>
+    </div>
+  </div>
+  <div class="hint">Cmd / Ctrl + Enter でも書き留められます</div>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="キーワードやタグで探す…">
+    <span class="count" id="count"></span>
+  </div>
+
+  <div id="listArea">
+    <div class="status">読み込み中…</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, deleteDoc, doc,
+  onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+/* ============================================================
+   ここをあなたのFirebaseプロジェクトの設定に書き換えてください。
+   Firebaseコンソール > プロジェクトの設定 > 全般 >
+   「アプリを追加」(ウェブ) で表示される firebaseConfig をそのまま貼り付けます。
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAMP8--FNXG6wzD_d9Gp0GVLbUFHPDj4hg",
+  authDomain: "hiarameki-note.firebaseapp.com",
+  projectId: "hiarameki-note",
+  storageBucket: "hiarameki-note.firebasestorage.app",
+  messagingSenderId: "302145241669",
+  appId: "1:302145241669:web:a94f745583e2ee236e192c",
+  measurementId: "G-9HQLJTFH67"
+};
+
+const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+
+const listArea = document.getElementById('listArea');
+const input = document.getElementById('input');
+const tagInput = document.getElementById('tagInput');
+const jotBtn = document.getElementById('jotBtn');
+const search = document.getElementById('search');
+const count = document.getElementById('count');
+const syncDot = document.getElementById('syncDot');
+const syncText = document.getElementById('syncText');
+const setupNotice = document.getElementById('setupNotice');
+
+let notes = [];
+let notesCol = null;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function formatTime(ts) {
+  if (!ts) return '送信中…';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const datePart = sameDay ? '今日' : `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  const timePart = d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  return `${datePart} ${timePart}`;
+}
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  const filtered = q
+    ? notes.filter(n => n.text.toLowerCase().includes(q) || (n.tag && n.tag.toLowerCase().includes(q)))
+    : notes;
+
+  count.textContent = notes.length ? `${filtered.length} / ${notes.length} 件` : '';
+
+  if (notes.length === 0) {
+    listArea.innerHTML = `<div class="empty"><strong>まだ何もありません</strong>まだ形になっていないことでも大丈夫。<br>浮かんだ言葉をそのまま置いてみてください。</div>`;
+    return;
+  }
+  if (filtered.length === 0) {
+    listArea.innerHTML = `<div class="empty">見つかりませんでした</div>`;
+    return;
+  }
+
+  listArea.innerHTML = `<div class="list">${filtered.map(n => `
+    <div class="scrap" data-id="${n.id}">
+      <p class="scrap-text">${escapeHtml(n.text)}</p>
+      <div class="scrap-footer">
+        <div class="meta">
+          ${n.tag ? `<span class="tag-chip">${escapeHtml(n.tag)}</span>` : ''}
+          <span class="timestamp">${formatTime(n.createdAt)}</span>
+        </div>
+        <button class="del-btn" data-del="${n.id}" title="削除">×</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  listArea.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => deleteNote(btn.getAttribute('data-del')));
+  });
+}
+
+async function addNote() {
+  const text = input.value.trim();
+  if (!text || !notesCol) return;
+  const tag = tagInput.value.trim();
+  jotBtn.disabled = true;
+  try {
+    await addDoc(notesCol, { text, tag, createdAt: serverTimestamp() });
+    input.value = '';
+    tagInput.value = '';
+    input.focus();
+  } catch (e) {
+    console.error(e);
+    syncText.textContent = '保存に失敗しました';
+    syncDot.className = 'dot err';
+  }
+  jotBtn.disabled = false;
+}
+
+async function deleteNote(id) {
+  if (!notesCol) return;
+  try {
+    await deleteDoc(doc(notesCol, id));
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+jotBtn.addEventListener('click', addNote);
+input.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); addNote(); }
+});
+search.addEventListener('input', render);
+
+if (!isConfigured) {
+  setupNotice.style.display = 'block';
+  syncDot.className = 'dot err';
+  syncText.textContent = '未設定';
+  listArea.innerHTML = `<div class="empty"><strong>設定が必要です</strong>上の案内に沿って firebaseConfig を書き換えてください。</div>`;
+} else {
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    notesCol = collection(db, 'ideas');
+    const q = query(notesCol, orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snapshot) => {
+      notes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      syncDot.className = 'dot ok';
+      syncText.textContent = '同期中';
+      render();
+    }, (err) => {
+      console.error(err);
+      syncDot.className = 'dot err';
+      syncText.textContent = '接続に失敗しました';
+    });
+  } catch (e) {
+    console.error(e);
+    syncDot.className = 'dot err';
+    syncText.textContent = '設定エラー';
+  }
+}
+</script>
+</body>
+</html>
