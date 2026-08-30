@@ -77,6 +77,14 @@
   }
   .tag-input { border: none; background: transparent; font-size: 12px; color: var(--ink-soft); width: 40%; outline: none; }
   .tag-input::placeholder { color: #a1876b; }
+
+  .source-row { border-top: 1px dashed rgba(44,32,19,0.16); margin-top: 8px; padding-top: 8px; }
+  .source-input {
+    width: 100%; border: none; background: transparent;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px;
+    color: var(--ink-soft); outline: none; padding: 2px;
+  }
+  .source-input::placeholder { color: #a1876b; }
   .jot-btn {
     border: none; background: var(--ink); color: var(--card);
     font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 13px;
@@ -109,6 +117,10 @@
   .scrap:nth-child(3n)   { transform: rotate(-0.2deg); }
   @keyframes drop { from { opacity: 0; transform: translateY(-6px) rotate(0deg); } }
   .scrap-text { font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0 0 10px; }
+  .scrap-source {
+    font-size: 11.5px; color: var(--ink-soft); font-style: italic;
+    margin: -4px 0 10px; line-height: 1.6;
+  }
   .scrap-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .tag-chip {
@@ -185,6 +197,7 @@
     /* 16px input font prevents iOS Safari from auto-zooming on focus */
     textarea { font-size: 16px; min-height: 92px; }
     .tag-input { font-size: 14px; width: 46%; }
+    .source-input { font-size: 14px; }
 
     .composer-footer { padding-top: 12px; }
 
@@ -201,6 +214,7 @@
 
     .scrap { padding: 15px 15px 13px; }
     .scrap-text { font-size: 15.5px; }
+    .scrap-source { font-size: 12.5px; }
 
     .tag-chip { font-size: 11.5px; padding: 4px 10px; }
     .timestamp { font-size: 11px; }
@@ -243,6 +257,9 @@
 
   <div class="composer">
     <textarea id="input" placeholder="いま浮かんだことを書く…" autofocus></textarea>
+    <div class="source-row">
+      <input type="text" id="sourceInput" class="source-input" placeholder="📖 出典（任意・例：『菊と刀』中根千枝, p.42）">
+    </div>
     <div class="composer-footer">
       <input type="text" id="tagInput" class="tag-input" placeholder="タグ（任意・例：エモクロア）">
       <button id="jotBtn" class="jot-btn">書き留める</button>
@@ -288,6 +305,7 @@ const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
 const listArea = document.getElementById('listArea');
 const input = document.getElementById('input');
 const tagInput = document.getElementById('tagInput');
+const sourceInput = document.getElementById('sourceInput');
 const jotBtn = document.getElementById('jotBtn');
 const search = document.getElementById('search');
 const count = document.getElementById('count');
@@ -343,7 +361,10 @@ function renderPicker(n) {
 function render() {
   const q = search.value.trim().toLowerCase();
   const filtered = q
-    ? notes.filter(n => n.text.toLowerCase().includes(q) || (n.tag && n.tag.toLowerCase().includes(q)))
+    ? notes.filter(n =>
+        n.text.toLowerCase().includes(q) ||
+        (n.tag && n.tag.toLowerCase().includes(q)) ||
+        (n.source && n.source.toLowerCase().includes(q)))
     : notes;
 
   count.textContent = notes.length ? `${filtered.length} / ${notes.length} 件` : '';
@@ -364,6 +385,7 @@ function render() {
     return `
     <div class="scrap" data-id="${n.id}">
       <p class="scrap-text">${escapeHtml(n.text)}</p>
+      ${n.source ? `<p class="scrap-source">📖 ${escapeHtml(n.source)}</p>` : ''}
       <div class="scrap-footer">
         <div class="meta">
           ${n.tag ? `<span class="tag-chip">${escapeHtml(n.tag)}</span>` : ''}
@@ -419,11 +441,13 @@ async function addNote() {
   const text = input.value.trim();
   if (!text || !notesCol) return;
   const tag = tagInput.value.trim();
+  const source = sourceInput.value.trim();
   jotBtn.disabled = true;
   try {
-    await addDoc(notesCol, { text, tag, links: [], createdAt: serverTimestamp() });
+    await addDoc(notesCol, { text, tag, source, links: [], createdAt: serverTimestamp() });
     input.value = '';
     tagInput.value = '';
+    sourceInput.value = '';
     input.focus();
   } catch (e) {
     console.error(e);
