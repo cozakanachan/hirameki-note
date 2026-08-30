@@ -96,9 +96,9 @@
   .jot-btn:disabled { opacity: 0.4; cursor: default; }
   .hint { font-size: 10px; color: var(--muted); margin-top: 10px; text-align: right; }
 
-  .toolbar { display: flex; align-items: center; gap: 10px; margin: 30px 0 16px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; margin: 30px 0 16px; flex-wrap: wrap; }
   .toolbar input {
-    flex: 1; background: var(--bg-alt); border: 1px solid var(--line); color: var(--card);
+    flex: 1; min-width: 140px; background: var(--bg-alt); border: 1px solid var(--line); color: var(--card);
     font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 13px; padding: 9px 12px;
     border-radius: 2px; outline: none;
   }
@@ -106,7 +106,28 @@
   .toolbar input:focus { border-color: var(--accent); }
   .count { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
+  .view-toggle {
+    background: var(--bg-alt); border: 1px solid var(--line); color: var(--muted);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12px; font-weight: 500;
+    padding: 8px 12px; border-radius: 2px; cursor: pointer; white-space: nowrap;
+    transition: border-color 0.12s ease, color 0.12s ease;
+  }
+  .view-toggle:hover { border-color: var(--accent); color: var(--card); }
+  .view-toggle.active { border-color: var(--accent); color: var(--accent); }
+
   .list { display: flex; flex-direction: column; gap: 16px; }
+
+  .month-group { display: flex; flex-direction: column; gap: 16px; }
+  .month-group + .month-group { margin-top: 26px; }
+  .month-header {
+    font-family: 'Shippori Mincho', serif; font-size: 14px; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.06em;
+    padding-bottom: 7px; margin-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .month-header .month-count { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; color: var(--muted); font-weight: 400; }
+
   .scrap {
     background: var(--card-alt); color: var(--ink); border-radius: var(--radius);
     padding: 14px 16px 12px; position: relative;
@@ -133,46 +154,6 @@
     line-height: 1; padding: 2px 4px; opacity: 0.55; transition: opacity 0.12s ease, color 0.12s ease;
   }
   .del-btn:hover { opacity: 1; color: #b23a2b; }
-
-  .link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .backlink-row { align-items: center; }
-  .backlink-label { font-size: 10px; color: var(--ink-soft); margin-right: 2px; }
-  .link-chip {
-    display: inline-flex; align-items: center; gap: 3px;
-    font-size: 10.5px; background: var(--accent); color: var(--ink);
-    padding: 3px 4px 3px 10px; border-radius: 20px; max-width: 220px; cursor: pointer;
-  }
-  .link-chip span.link-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
-  .link-chip.backlink { background: transparent; border: 1px solid var(--ink-soft); color: var(--ink-soft); }
-  .link-remove {
-    border: none; background: transparent; color: inherit; font-size: 12px; cursor: pointer;
-    padding: 2px 5px; opacity: 0.65; line-height: 1;
-  }
-  .link-remove:hover { opacity: 1; }
-
-  .link-add-btn {
-    margin-top: 8px; font-size: 11px; background: transparent; border: 1px dashed var(--ink-soft);
-    color: var(--ink-soft); padding: 4px 11px; border-radius: 20px; cursor: pointer;
-  }
-  .link-add-btn:hover { border-color: var(--ink); color: var(--ink); }
-
-  .link-picker { margin-top: 9px; background: rgba(0,0,0,0.06); border-radius: 4px; padding: 9px; }
-  .link-picker-input {
-    width: 100%; border: 1px solid rgba(44,32,19,0.2); background: var(--card);
-    font-size: 12.5px; padding: 7px 9px; border-radius: 3px; outline: none;
-    margin-bottom: 6px; font-family: inherit; color: var(--ink);
-  }
-  .link-picker-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
-  .link-picker-item { font-size: 12px; padding: 7px 9px; border-radius: 3px; cursor: pointer; color: var(--ink); }
-  .link-picker-item:hover { background: rgba(0,0,0,0.08); }
-  .link-picker-empty { font-size: 12px; color: var(--ink-soft); padding: 6px 8px; }
-  .link-picker-close { margin-top: 6px; font-size: 11px; background: transparent; border: none; color: var(--ink-soft); cursor: pointer; text-decoration: underline; padding: 2px; }
-
-  .scrap.flash { animation: flashHighlight 1.1s ease; }
-  @keyframes flashHighlight {
-    0% { box-shadow: 0 0 0 3px var(--accent), 0 6px 14px rgba(0,0,0,0.22); }
-    100% { box-shadow: 0 6px 14px rgba(0,0,0,0.22); }
-  }
 
   .empty {
     text-align: center; padding: 50px 20px; color: var(--muted); font-size: 13px; line-height: 1.9;
@@ -211,6 +192,7 @@
 
     .toolbar { margin: 24px 0 14px; }
     .toolbar input { font-size: 16px; padding: 11px 12px; min-height: 44px; }
+    .view-toggle { padding: 10px 12px; font-size: 12.5px; min-height: 44px; }
 
     .scrap { padding: 15px 15px 13px; }
     .scrap-text { font-size: 15.5px; }
@@ -228,12 +210,6 @@
       align-items: center;
       justify-content: center;
     }
-
-    .link-add-btn { padding: 7px 14px; font-size: 12px; }
-    .link-chip { font-size: 12px; padding: 6px 6px 6px 12px; }
-    .link-remove { font-size: 14px; padding: 4px 6px; }
-    .link-picker-input { font-size: 16px; padding: 9px 10px; }
-    .link-picker-item { font-size: 13.5px; padding: 10px 9px; }
   }
 
   @media (max-width: 360px) {
@@ -247,7 +223,7 @@
 <div class="wrap">
   <div class="eyebrow">MEMO</div>
   <h1>ひらめきノート</h1>
-  <p class="sub">思いついたことを書き留めて、つなげていく場所。シナリオの種、絵のアイデア、なんでも。</p>
+  <p class="sub">思いついたことを書き留めておく場所。シナリオの種、絵のアイデア、なんでも。</p>
   <div class="sync-badge"><span class="dot wait" id="syncDot"></span><span id="syncText">接続中…</span></div>
 
   <div class="setup" id="setupNotice" style="display:none;">
@@ -269,6 +245,7 @@
 
   <div class="toolbar">
     <input type="text" id="search" placeholder="キーワードやタグで探す…">
+    <button id="viewToggle" class="view-toggle">🗓 月別</button>
     <span class="count" id="count"></span>
   </div>
 
@@ -281,8 +258,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
   getFirestore, collection, addDoc, deleteDoc, doc,
-  onSnapshot, query, orderBy, serverTimestamp,
-  updateDoc, arrayUnion, arrayRemove
+  onSnapshot, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
 /* ============================================================
@@ -312,18 +288,14 @@ const count = document.getElementById('count');
 const syncDot = document.getElementById('syncDot');
 const syncText = document.getElementById('syncText');
 const setupNotice = document.getElementById('setupNotice');
+const viewToggle = document.getElementById('viewToggle');
 
 let notes = [];
 let notesCol = null;
-let openPickerId = null;
-let pickerQuery = '';
+let groupByMonth = false;
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-}
-
-function truncate(s, n) {
-  return s.length > n ? s.slice(0, n) + '…' : s;
 }
 
 function formatTime(ts) {
@@ -336,24 +308,33 @@ function formatTime(ts) {
   return `${datePart} ${timePart}`;
 }
 
-function renderPicker(n) {
-  const q = pickerQuery.trim().toLowerCase();
-  const linked = new Set(n.links || []);
-  const candidates = notes.filter(x => x.id !== n.id && !linked.has(x.id));
-  const filtered = q
-    ? candidates.filter(x => x.text.toLowerCase().includes(q) || (x.tag && x.tag.toLowerCase().includes(q)))
-    : candidates;
-  const items = filtered.slice(0, 8);
+function toDate(ts) {
+  if (!ts) return new Date();
+  return ts.toDate ? ts.toDate() : new Date(ts);
+}
 
+function monthKey(ts) {
+  const d = toDate(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function monthLabel(ts) {
+  const d = toDate(ts);
+  return `${d.getFullYear()}年 ${d.getMonth() + 1}月`;
+}
+
+function noteCardHtml(n) {
   return `
-    <div class="link-picker">
-      <input type="text" class="link-picker-input" id="pickerInput" placeholder="つなげたいメモを検索…" value="${escapeHtml(pickerQuery)}">
-      <div class="link-picker-list">
-        ${items.length
-          ? items.map(x => `<div class="link-picker-item" data-linkadd="${n.id}|${x.id}">${escapeHtml(truncate(x.text, 40))}</div>`).join('')
-          : `<div class="link-picker-empty">${candidates.length ? '見つかりません' : 'つなげられるメモがまだありません'}</div>`}
+    <div class="scrap" data-id="${n.id}">
+      <p class="scrap-text">${escapeHtml(n.text)}</p>
+      ${n.source ? `<p class="scrap-source">📖 ${escapeHtml(n.source)}</p>` : ''}
+      <div class="scrap-footer">
+        <div class="meta">
+          ${n.tag ? `<span class="tag-chip">${escapeHtml(n.tag)}</span>` : ''}
+          <span class="timestamp">${formatTime(n.createdAt)}</span>
+        </div>
+        <button class="del-btn" data-del="${n.id}" title="削除">×</button>
       </div>
-      <button class="link-picker-close" data-linkclose="1">閉じる</button>
     </div>
   `;
 }
@@ -378,63 +359,28 @@ function render() {
     return;
   }
 
-  listArea.innerHTML = `<div class="list">${filtered.map(n => {
-    const outgoing = (n.links || []).map(id => notes.find(x => x.id === id)).filter(Boolean);
-    const backlinks = notes.filter(x => (x.links || []).includes(n.id));
+  if (!groupByMonth) {
+    listArea.innerHTML = `<div class="list">${filtered.map(noteCardHtml).join('')}</div>`;
+    return;
+  }
 
-    return `
-    <div class="scrap" data-id="${n.id}">
-      <p class="scrap-text">${escapeHtml(n.text)}</p>
-      ${n.source ? `<p class="scrap-source">📖 ${escapeHtml(n.source)}</p>` : ''}
-      <div class="scrap-footer">
-        <div class="meta">
-          ${n.tag ? `<span class="tag-chip">${escapeHtml(n.tag)}</span>` : ''}
-          <span class="timestamp">${formatTime(n.createdAt)}</span>
-        </div>
-        <button class="del-btn" data-del="${n.id}" title="削除">×</button>
-      </div>
-
-      ${outgoing.length ? `<div class="link-row">
-        ${outgoing.map(t => `<span class="link-chip" data-jump="${t.id}"><span class="link-label">🔗 ${escapeHtml(truncate(t.text, 18))}</span><button class="link-remove" data-unlink="${n.id}|${t.id}" title="リンク解除">×</button></span>`).join('')}
-      </div>` : ''}
-
-      ${backlinks.length ? `<div class="link-row backlink-row">
-        <span class="backlink-label">← 関連元:</span>
-        ${backlinks.map(t => `<span class="link-chip backlink" data-jump="${t.id}"><span class="link-label">${escapeHtml(truncate(t.text, 18))}</span><button class="link-remove" data-unlink="${t.id}|${n.id}" title="リンク解除">×</button></span>`).join('')}
-      </div>` : ''}
-
-      <button class="link-add-btn" data-linkopen="${n.id}">${openPickerId === n.id ? '× リンク候補を閉じる' : '+ リンク'}</button>
-      ${openPickerId === n.id ? renderPicker(n) : ''}
-    </div>
-  `;
-  }).join('')}</div>`;
-
-  if (openPickerId) {
-    const el = listArea.querySelector('#pickerInput');
-    if (el) {
-      el.focus();
-      const len = el.value.length;
-      el.setSelectionRange(len, len);
+  const groups = [];
+  let currentKey = null;
+  filtered.forEach(n => {
+    const key = monthKey(n.createdAt);
+    if (key !== currentKey) {
+      groups.push({ key, label: monthLabel(n.createdAt), items: [] });
+      currentKey = key;
     }
-  }
-}
+    groups[groups.length - 1].items.push(n);
+  });
 
-function jumpToNote(id) {
-  const doJump = () => {
-    requestAnimationFrame(() => {
-      const el = listArea.querySelector(`.scrap[data-id="${id}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('flash');
-        setTimeout(() => el.classList.remove('flash'), 1150);
-      }
-    });
-  };
-  if (search.value.trim()) {
-    search.value = '';
-    render();
-  }
-  doJump();
+  listArea.innerHTML = groups.map(g => `
+    <div class="month-group">
+      <div class="month-header">${g.label}<span class="month-count">${g.items.length}件</span></div>
+      ${g.items.map(noteCardHtml).join('')}
+    </div>
+  `).join('');
 }
 
 async function addNote() {
@@ -444,7 +390,7 @@ async function addNote() {
   const source = sourceInput.value.trim();
   jotBtn.disabled = true;
   try {
-    await addDoc(notesCol, { text, tag, source, links: [], createdAt: serverTimestamp() });
+    await addDoc(notesCol, { text, tag, source, createdAt: serverTimestamp() });
     input.value = '';
     tagInput.value = '';
     sourceInput.value = '';
@@ -466,73 +412,23 @@ async function deleteNote(id) {
   }
 }
 
-async function addLink(fromId, toId) {
-  if (!notesCol || fromId === toId) return;
-  try {
-    await updateDoc(doc(notesCol, fromId), { links: arrayUnion(toId) });
-  } catch (e) {
-    console.error(e);
-  }
-}
-
-async function removeLink(fromId, toId) {
-  if (!notesCol) return;
-  try {
-    await updateDoc(doc(notesCol, fromId), { links: arrayRemove(toId) });
-  } catch (e) {
-    console.error(e);
-  }
-}
-
 jotBtn.addEventListener('click', addNote);
 input.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); addNote(); }
 });
 search.addEventListener('input', render);
 
+viewToggle.addEventListener('click', () => {
+  groupByMonth = !groupByMonth;
+  viewToggle.textContent = groupByMonth ? '📃 通常表示' : '🗓 月別';
+  viewToggle.classList.toggle('active', groupByMonth);
+  render();
+});
+
 listArea.addEventListener('click', (e) => {
-  const unlinkBtn = e.target.closest('[data-unlink]');
-  if (unlinkBtn) {
-    const [fromId, toId] = unlinkBtn.getAttribute('data-unlink').split('|');
-    removeLink(fromId, toId);
-    return;
-  }
-  const addBtn = e.target.closest('[data-linkadd]');
-  if (addBtn) {
-    const [fromId, toId] = addBtn.getAttribute('data-linkadd').split('|');
-    addLink(fromId, toId);
-    return;
-  }
-  const openBtn = e.target.closest('[data-linkopen]');
-  if (openBtn) {
-    const id = openBtn.getAttribute('data-linkopen');
-    openPickerId = (openPickerId === id) ? null : id;
-    pickerQuery = '';
-    render();
-    return;
-  }
-  const closeBtn = e.target.closest('[data-linkclose]');
-  if (closeBtn) {
-    openPickerId = null;
-    render();
-    return;
-  }
-  const jumpEl = e.target.closest('[data-jump]');
-  if (jumpEl) {
-    jumpToNote(jumpEl.getAttribute('data-jump'));
-    return;
-  }
   const delBtn = e.target.closest('[data-del]');
   if (delBtn) {
     deleteNote(delBtn.getAttribute('data-del'));
-    return;
-  }
-});
-
-listArea.addEventListener('input', (e) => {
-  if (e.target.id === 'pickerInput') {
-    pickerQuery = e.target.value;
-    render();
   }
 });
 
