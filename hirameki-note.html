@@ -117,16 +117,29 @@
 
   .list { display: flex; flex-direction: column; gap: 16px; }
 
-  .month-group { display: flex; flex-direction: column; gap: 16px; }
-  .month-group + .month-group { margin-top: 26px; }
-  .month-header {
-    font-family: 'Shippori Mincho', serif; font-size: 14px; font-weight: 700;
-    color: var(--accent); letter-spacing: 0.06em;
-    padding-bottom: 7px; margin-bottom: 2px;
-    border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; gap: 8px;
+  .month-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 2px 0 20px; user-select: none;
   }
-  .month-header .month-count { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .month-nav-btn {
+    background: var(--bg-alt); border: 1px solid var(--line); color: var(--card);
+    width: 36px; height: 36px; border-radius: 50%; font-size: 17px; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+  }
+  .month-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .month-nav-btn:disabled { opacity: 0.22; cursor: default; }
+  .month-nav-label {
+    font-family: 'Shippori Mincho', serif; font-size: 16px; font-weight: 700;
+    color: var(--card); text-align: center; display: flex; flex-direction: column;
+    align-items: center; gap: 2px; letter-spacing: 0.02em;
+  }
+  .month-nav-label .month-count { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+
+  .month-slide.dir-next { animation: slideNext 0.22s ease; }
+  .month-slide.dir-prev { animation: slidePrev 0.22s ease; }
+  @keyframes slideNext { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+  @keyframes slidePrev { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 
   .scrap {
     background: var(--card-alt); color: var(--ink); border-radius: var(--radius);
@@ -162,7 +175,10 @@
   .empty strong { display: block; font-family: 'Shippori Mincho', serif; font-size: 16px; color: var(--card); margin-bottom: 8px; font-weight: 500; }
   .status { font-size: 11px; color: var(--muted); text-align: center; padding: 20px; }
 
-  @media (prefers-reduced-motion: reduce) { .scrap { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .scrap { animation: none; }
+    .month-slide.dir-next, .month-slide.dir-prev { animation: none; }
+  }
 
   /* ---------- mobile tuning ---------- */
   @media (max-width: 520px) {
@@ -193,6 +209,9 @@
     .toolbar { margin: 24px 0 14px; }
     .toolbar input { font-size: 16px; padding: 11px 12px; min-height: 44px; }
     .view-toggle { padding: 10px 12px; font-size: 12.5px; min-height: 44px; }
+
+    .month-nav-btn { width: 44px; height: 44px; font-size: 19px; }
+    .month-nav-label { font-size: 15px; }
 
     .scrap { padding: 15px 15px 13px; }
     .scrap-text { font-size: 15.5px; }
@@ -293,6 +312,8 @@ const viewToggle = document.getElementById('viewToggle');
 let notes = [];
 let notesCol = null;
 let groupByMonth = false;
+let currentMonthKey = null;
+let navDirection = null;
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -339,15 +360,42 @@ function noteCardHtml(n) {
   `;
 }
 
-function render() {
+function getFilteredNotes() {
   const q = search.value.trim().toLowerCase();
-  const filtered = q
+  return q
     ? notes.filter(n =>
         n.text.toLowerCase().includes(q) ||
         (n.tag && n.tag.toLowerCase().includes(q)) ||
         (n.source && n.source.toLowerCase().includes(q)))
     : notes;
+}
 
+function getMonthsSorted(filtered) {
+  const map = new Map();
+  filtered.forEach(n => {
+    const key = monthKey(n.createdAt);
+    if (!map.has(key)) map.set(key, monthLabel(n.createdAt));
+  });
+  return Array.from(map.entries())
+    .map(([key, label]) => ({ key, label }))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function goMonth(delta) {
+  const filtered = getFilteredNotes();
+  const monthsSorted = getMonthsSorted(filtered);
+  if (monthsSorted.length === 0) return;
+  let idx = monthsSorted.findIndex(m => m.key === currentMonthKey);
+  if (idx === -1) idx = monthsSorted.length - 1;
+  const newIdx = idx + delta;
+  if (newIdx < 0 || newIdx >= monthsSorted.length) return;
+  currentMonthKey = monthsSorted[newIdx].key;
+  navDirection = delta > 0 ? 'next' : 'prev';
+  render();
+}
+
+function render() {
+  const filtered = getFilteredNotes();
   count.textContent = notes.length ? `${filtered.length} / ${notes.length} 件` : '';
 
   if (notes.length === 0) {
@@ -364,23 +412,25 @@ function render() {
     return;
   }
 
-  const groups = [];
-  let currentKey = null;
-  filtered.forEach(n => {
-    const key = monthKey(n.createdAt);
-    if (key !== currentKey) {
-      groups.push({ key, label: monthLabel(n.createdAt), items: [] });
-      currentKey = key;
-    }
-    groups[groups.length - 1].items.push(n);
-  });
+  const monthsSorted = getMonthsSorted(filtered);
+  let idx = monthsSorted.findIndex(m => m.key === currentMonthKey);
+  if (idx === -1) {
+    idx = monthsSorted.length - 1;
+    currentMonthKey = monthsSorted[idx].key;
+  }
+  const group = monthsSorted[idx];
+  const items = filtered.filter(n => monthKey(n.createdAt) === group.key);
+  const animClass = navDirection === 'next' ? 'dir-next' : navDirection === 'prev' ? 'dir-prev' : '';
+  navDirection = null;
 
-  listArea.innerHTML = groups.map(g => `
-    <div class="month-group">
-      <div class="month-header">${g.label}<span class="month-count">${g.items.length}件</span></div>
-      ${g.items.map(noteCardHtml).join('')}
+  listArea.innerHTML = `
+    <div class="month-nav">
+      <button class="month-nav-btn" data-monthnav="prev" ${idx === 0 ? 'disabled' : ''} aria-label="前の月">‹</button>
+      <div class="month-nav-label">${group.label}<span class="month-count">${items.length}件</span></div>
+      <button class="month-nav-btn" data-monthnav="next" ${idx === monthsSorted.length - 1 ? 'disabled' : ''} aria-label="次の月">›</button>
     </div>
-  `).join('');
+    <div class="list month-slide ${animClass}">${items.map(noteCardHtml).join('')}</div>
+  `;
 }
 
 async function addNote() {
@@ -416,21 +466,47 @@ jotBtn.addEventListener('click', addNote);
 input.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); addNote(); }
 });
-search.addEventListener('input', render);
+search.addEventListener('input', () => { navDirection = null; render(); });
 
 viewToggle.addEventListener('click', () => {
   groupByMonth = !groupByMonth;
   viewToggle.textContent = groupByMonth ? '📃 通常表示' : '🗓 月別';
   viewToggle.classList.toggle('active', groupByMonth);
+  navDirection = null;
   render();
 });
 
 listArea.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('[data-monthnav]');
+  if (navBtn) {
+    if (navBtn.disabled) return;
+    goMonth(navBtn.getAttribute('data-monthnav') === 'next' ? 1 : -1);
+    return;
+  }
   const delBtn = e.target.closest('[data-del]');
   if (delBtn) {
     deleteNote(delBtn.getAttribute('data-del'));
   }
 });
+
+/* swipe left/right to move between months on touch devices */
+let touchStartX = 0;
+let touchStartY = 0;
+listArea.addEventListener('touchstart', (e) => {
+  if (!groupByMonth) return;
+  const t = e.changedTouches[0];
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+}, { passive: true });
+listArea.addEventListener('touchend', (e) => {
+  if (!groupByMonth) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+  if (Math.abs(dx) > 55 && Math.abs(dy) < 50) {
+    goMonth(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
 
 if (!isConfigured) {
   setupNotice.style.display = 'block';
